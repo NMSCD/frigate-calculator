@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watchEffect } from 'vue';
 import NavBar from './components/NavBar.vue';
 import TraitInput from './components/TraitInput.vue';
 import StatInput from './components/StatInput.vue';
@@ -33,7 +33,10 @@ const statValues = ref<number[]>(Array.from({ length: stats.value.length }, () =
 const expeditionCount = ref(0);
 const isExpeditionCountValid = computed(() => isNumberInput(expeditionCount.value.toString()));
 
-const calculatedExpeditionLevel = computed(() => levelUps.findLastIndex((exp) => expeditionCount.value > exp) + 1); // using greater than instead of greater than or equal to catch the bug that frigates which have an expedition count that exactly corresponds to a rank up level
+const calculatedExpeditionLevel = computed(() => levelUps.findLastIndex((exp) => expeditionCount.value >= exp) + 1);
+
+watchEffect(()=>
+console.log(calculatedExpeditionLevel.value))
 
 const combinedStats = computed(() => statValues.value.reduce((acc, cur) => acc + (cur || 0), 0));
 const combinedTraits = computed(() => traitValues.value.reduce((acc, cur) => acc + (cur || 0), 0));
